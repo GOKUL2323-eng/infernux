@@ -6,7 +6,6 @@ import { View, StyleSheet, Modal, Text, TouchableOpacity, Platform } from 'react
 import { useAuthStore } from '../src/store/useAuthStore';
 import { useThemeStore } from '../src/store/useThemeStore';
 import { useCallStore } from '../src/store/useCallStore';
-import { MiniMusicPlayer } from '../src/components/MiniMusicPlayer';
 import { SplashScreenView } from '../src/components/navigation/SplashScreenView';
 import { IncomingCallAlert } from '../src/components/call/IncomingCallAlert';
 import { Avatar } from '../src/components/Avatar';
@@ -119,27 +118,13 @@ export default function RootLayout() {
           <Stack.Screen name="story/[id]" options={{ headerShown: false, presentation: 'fullScreenModal' }} />
           <Stack.Screen name="room/create" options={{ presentation: 'modal', headerShown: false }} />
           <Stack.Screen name="room/join" options={{ presentation: 'modal', headerShown: false }} />
-          <Stack.Screen name="music/index" options={{ headerShown: false }} />
-          <Stack.Screen name="notes/private" options={{ headerShown: false }} />
           <Stack.Screen name="notes/social" options={{ headerShown: false }} />
           <Stack.Screen name="search/index" options={{ headerShown: false }} />
           <Stack.Screen name="notifications/index" options={{ headerShown: false }} />
           <Stack.Screen name="settings/index" options={{ headerShown: false }} />
-          <Stack.Screen name="snap/index" options={{ headerShown: false }} />
-          <Stack.Screen name="creator/index" options={{ headerShown: false }} />
-          <Stack.Screen name="communities/index" options={{ headerShown: false }} />
-          <Stack.Screen name="communities/[id]" options={{ headerShown: false }} />
-          <Stack.Screen name="audio-rooms/[id]" options={{ headerShown: false }} />
-          <Stack.Screen name="files/index" options={{ headerShown: false }} />
-          <Stack.Screen name="capsules/index" options={{ headerShown: false }} />
-          <Stack.Screen name="moodspace/index" options={{ headerShown: false }} />
-          <Stack.Screen name="together/[id]" options={{ headerShown: false }} />
           <Stack.Screen name="settings/security" options={{ headerShown: false }} />
           <Stack.Screen name="admin/index" options={{ headerShown: false }} />
         </Stack>
-
-        {/* Global floating mini-player */}
-        <MiniMusicPlayer />
 
         {/* Premium Splash Screen Animation on Initial Launch */}
         {!splashFinished && (

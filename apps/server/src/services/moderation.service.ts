@@ -21,7 +21,6 @@ import { Reel } from '../models/Reel';
 import { Story } from '../models/Story';
 import { SocialNote } from '../models/SocialNote';
 import { Message } from '../models/Message';
-import { CommunityPost } from '../models/CommunityPost';
 
 const SPAM_PHRASE_REGEX =
   /\b(guaranteed profit|free crypto|double your money|click here to win|whatsapp me now|dm for quick cash)\b/i;
@@ -164,9 +163,6 @@ export class ModerationService {
           await User.findByIdAndUpdate(deleted.authorId, { $inc: { postsCount: -1 } }).catch(
             () => undefined
           );
-        } else {
-          const deletedCommunityPost = await CommunityPost.findByIdAndDelete(report.targetId);
-          contentRemoved = Boolean(deletedCommunityPost);
         }
       } else if (report.targetType === 'reel') {
         const deleted = await Reel.findByIdAndDelete(report.targetId);

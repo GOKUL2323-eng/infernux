@@ -142,6 +142,15 @@ export class UserController {
       next(error);
     }
   }
+
+  async updatePresence(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const data = await userService.updateSmartPresence(req.userId!, req.body);
+      sendSuccess(res, data, 'Smart presence updated');
+    } catch (error) {
+      next(error);
+    }
+  }
 }
 
 export const userController = new UserController();

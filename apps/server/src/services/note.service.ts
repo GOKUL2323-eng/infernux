@@ -1,108 +1,14 @@
 import mongoose from 'mongoose';
-import { PrivateNote, IPrivateNoteDocument } from '../models/PrivateNote';
 import { SocialNote, ISocialNoteDocument } from '../models/SocialNote';
 import { Like } from '../models/Like';
 import { Follow } from '../models/Follow';
 import { User } from '../models/User';
 import {
-  CreatePrivateNoteInput,
-  UpdatePrivateNoteInput,
   CreateSocialNoteInput,
-  PrivateNote as PrivateNoteDTO,
   SocialNote as SocialNoteDTO,
 } from '@infernux/shared';
 
 export class NoteService {
-  // --- PRIVATE NOTES ---
-  async createPrivateNote(userId: string, input: CreatePrivateNoteInput): Promise<PrivateNoteDTO> {
-    const note = new PrivateNote({
-      userId,
-      title: input.title,
-      content: input.content || '',
-      tags: input.tags || [],
-      folder: input.folder,
-      isPinned: input.isPinned || false,
-      reminderAt: input.reminderAt ? new Date(input.reminderAt) : undefined,
-      attachments: input.attachments || [],
-    });
-    await note.save();
-
-    return {
-      id: note._id.toString(),
-      userId,
-      title: note.title,
-      content: note.content,
-      tags: note.tags,
-      folder: note.folder,
-      isPinned: note.isPinned,
-      isArchived: note.isArchived,
-      reminderAt: note.reminderAt?.toISOString(),
-      attachments: note.attachments,
-      createdAt: note.createdAt.toISOString(),
-      updatedAt: note.updatedAt.toISOString(),
-    };
-  }
-
-  async getPrivateNotes(userId: string, folder?: string, tag?: string): Promise<PrivateNoteDTO[]> {
-    const query: any = { userId, isArchived: false };
-    if (folder) query.folder = folder;
-    if (tag) query.tags = tag.toLowerCase();
-
-    const notes = await PrivateNote.find(query).sort({ isPinned: -1, updatedAt: -1 });
-
-    return notes.map((n) => ({
-      id: n._id.toString(),
-      userId,
-      title: n.title,
-      content: n.content,
-      tags: n.tags,
-      folder: n.folder,
-      isPinned: n.isPinned,
-      isArchived: n.isArchived,
-      reminderAt: n.reminderAt?.toISOString(),
-      attachments: n.attachments,
-      createdAt: n.createdAt.toISOString(),
-      updatedAt: n.updatedAt.toISOString(),
-    }));
-  }
-
-  async updatePrivateNote(noteId: string, userId: string, input: UpdatePrivateNoteInput): Promise<PrivateNoteDTO> {
-    const note = await PrivateNote.findOne({ _id: noteId, userId });
-    if (!note) throw new Error('Note not found or access denied');
-
-    if (input.title !== undefined) note.title = input.title;
-    if (input.content !== undefined) note.content = input.content;
-    if (input.tags !== undefined) note.tags = input.tags;
-    if (input.folder !== undefined) note.folder = input.folder;
-    if (input.isPinned !== undefined) note.isPinned = input.isPinned;
-    if (input.reminderAt !== undefined) {
-      note.reminderAt = input.reminderAt ? new Date(input.reminderAt) : undefined;
-    }
-    if (input.attachments !== undefined) note.attachments = input.attachments;
-
-    await note.save();
-
-    return {
-      id: note._id.toString(),
-      userId,
-      title: note.title,
-      content: note.content,
-      tags: note.tags,
-      folder: note.folder,
-      isPinned: note.isPinned,
-      isArchived: note.isArchived,
-      reminderAt: note.reminderAt?.toISOString(),
-      attachments: note.attachments,
-      createdAt: note.createdAt.toISOString(),
-      updatedAt: note.updatedAt.toISOString(),
-    };
-  }
-
-  async deletePrivateNote(noteId: string, userId: string): Promise<void> {
-    const note = await PrivateNote.findOneAndDelete({ _id: noteId, userId });
-    if (!note) throw new Error('Note not found or access denied');
-  }
-
   // --- SOCIAL NOTES ---
   async createSocialNote(authorId: string, input: CreateSocialNoteInput): Promise<SocialNoteDTO> {
     // Delete any active social note for this user first (one active status note at a time)

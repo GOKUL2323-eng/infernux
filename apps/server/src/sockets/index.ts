@@ -194,34 +194,6 @@ export function initializeSocketIO(io: SocketIOServer): void {
       }
     });
 
-    // --- LIVE AUDIO ROOM SOCKET ROOMS ---
-    socket.on(SOCKET_EVENTS.AUDIO_ROOM_JOIN, (roomId: string) => {
-      if (roomId) socket.join(`audio_room:${roomId}`);
-    });
-
-    socket.on(SOCKET_EVENTS.AUDIO_ROOM_LEAVE, (roomId: string) => {
-      if (roomId) socket.leave(`audio_room:${roomId}`);
-    });
-
-    socket.on(SOCKET_EVENTS.AUDIO_ROOM_REACTION, (data: { roomId: string; emoji: string }) => {
-      if (data?.roomId && data?.emoji) {
-        io.to(`audio_room:${data.roomId}`).emit(SOCKET_EVENTS.AUDIO_ROOM_REACTION, {
-          roomId: data.roomId,
-          userId,
-          emoji: data.emoji,
-        });
-      }
-    });
-
-    // --- TOGETHER MODE SOCKET ROOMS ---
-    socket.on(SOCKET_EVENTS.TOGETHER_JOIN, (sessionId: string) => {
-      if (sessionId) socket.join(`together:${sessionId}`);
-    });
-
-    socket.on(SOCKET_EVENTS.TOGETHER_LEAVE, (sessionId: string) => {
-      if (sessionId) socket.leave(`together:${sessionId}`);
-    });
-
     // --- HEARTBEAT & DISCONNECT ---
     socket.on(SOCKET_EVENTS.HEARTBEAT, () => {
       User.findByIdAndUpdate(userId, { lastSeen: new Date() }).exec();

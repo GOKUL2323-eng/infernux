@@ -412,38 +412,6 @@ export default function SettingsScreen() {
           </View>
         </View>
 
-        {/* Vault & Media */}
-        <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>VAULT & MEDIA</Text>
-        <View style={[styles.card, { backgroundColor: colors.surfaceElevated, borderColor: colors.border }]}>
-          <TouchableOpacity
-            style={styles.navRow}
-            onPress={() => router.push('/notes/private' as any)}
-          >
-            <View style={styles.rowLeft}>
-              <Ionicons name="shield" size={22} color={colors.secondary} />
-              <Text style={[typography.body1, { color: colors.text, marginLeft: spacing.sm }]}>
-                Private Notes Vault
-              </Text>
-            </View>
-            <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
-          </TouchableOpacity>
-
-          <View style={[styles.divider, { backgroundColor: colors.border }]} />
-
-          <TouchableOpacity
-            style={styles.navRow}
-            onPress={() => router.push('/music' as any)}
-          >
-            <View style={styles.rowLeft}>
-              <Ionicons name="musical-notes" size={22} color={colors.accent} />
-              <Text style={[typography.body1, { color: colors.text, marginLeft: spacing.sm }]}>
-                Music Collections
-              </Text>
-            </View>
-            <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
-          </TouchableOpacity>
-        </View>
-
         {/* Support & About */}
         <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>SUPPORT & ABOUT</Text>
         <View style={[styles.card, { backgroundColor: colors.surfaceElevated, borderColor: colors.border }]}>

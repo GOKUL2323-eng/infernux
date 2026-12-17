@@ -158,38 +158,6 @@ export const CreateBottomSheetModal: React.FC = () => {
       gradient: ['#F04BBE', '#FF6B6B'],
       onPress: () => router.push('/notes/social' as any),
     },
-    {
-      id: 'snap_moment',
-      title: 'Snap Moment',
-      subtitle: 'Disappearing camera photo/video with filters & timer',
-      icon: 'flash-outline',
-      gradient: ['#A020F0', '#F04BBE'],
-      onPress: () => router.push('/snap' as any),
-    },
-    {
-      id: 'creator_studio',
-      title: 'Creator Studio',
-      subtitle: 'Analytics, scheduled Reels & draft management',
-      icon: 'analytics-outline',
-      gradient: ['#7B0FBB', '#F04BBE'],
-      onPress: () => router.push('/creator' as any),
-    },
-    {
-      id: 'communities',
-      title: 'Spaces & Audio Rooms',
-      subtitle: 'Topic communities, live audio stage & shared files',
-      icon: 'planet-outline',
-      gradient: ['#8A2BE2', '#C026D3'],
-      onPress: () => router.push('/communities' as any),
-    },
-    {
-      id: 'moodspace',
-      title: 'MoodSpace & Capsules',
-      subtitle: 'Mood check-ins, Together mode & time capsules',
-      icon: 'happy-outline',
-      gradient: ['#A020F0', '#F04BBE'],
-      onPress: () => router.push('/moodspace' as any),
-    },
   ];
 
   if (!visible) return null;

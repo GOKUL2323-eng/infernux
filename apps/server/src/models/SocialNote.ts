@@ -25,7 +25,6 @@ const SocialNoteSchema = new Schema<ISocialNoteDocument>(
     emoji: { type: String, maxlength: 8 },
     musicTrackId: {
       type: Schema.Types.ObjectId,
-      ref: 'MusicTrack',
     },
     audience: {
       type: String,

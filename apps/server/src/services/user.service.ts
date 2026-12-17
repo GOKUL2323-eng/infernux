@@ -8,7 +8,10 @@ import {
   UpdateProfileInput,
   UpdatePrivacyInput,
   UpdateNotificationsInput,
+  UpdateSmartPresenceInput,
+  SOCKET_EVENTS,
 } from '@infernux/shared';
+import { getIO } from '../sockets';
 
 export class UserService {
   async getProfile(username: string, requestingUserId?: string): Promise<UserProfile & { isFollowing?: boolean; isFollowRequested?: boolean; isBlocked?: boolean }> {
@@ -297,6 +300,38 @@ export class UserService {
         isOnline: u.isOnline,
         lastSeen: u.lastSeen?.toISOString(),
       }));
+  }
+
+  async updateSmartPresence(
+    userId: string,
+    input: UpdateSmartPresenceInput
+  ): Promise<UserProfile> {
+    const focusModeUntil =
+      input.statusMode === 'focus' && input.focusDurationMinutes && input.focusDurationMinutes > 0
+        ? new Date(Date.now() + input.focusDurationMinutes * 60_000)
+        : undefined;
+
+    const user = await User.findByIdAndUpdate(
+      userId,
+      {
+        statusMode: input.statusMode,
+        customStatusText: input.customStatusText,
+        focusModeUntil,
+      },
+      { new: true }
+    );
+    if (!user) throw new Error('User not found');
+
+    const io = getIO();
+    if (io) {
+      io.emit(SOCKET_EVENTS.USER_STATUS_CHANGE, {
+        userId,
+        statusMode: user.statusMode,
+        customStatusText: user.customStatusText,
+      });
+    }
+
+    return user.toProfileJSON();
   }
 }
 

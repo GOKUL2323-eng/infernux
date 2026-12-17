@@ -8,7 +8,7 @@ import { User } from '../src/models/User';
 import { Reel } from '../src/models/Reel';
 import { reelService } from '../src/services/reel.service';
 
-describe('Increment 2: Snap Moments, Advanced Stories, Reels Studio & Creator Dashboard', () => {
+describe('Increment 2: Advanced Stories, Reels Studio, Collab Content & Presence', () => {
   let mongoServer: MongoMemoryServer;
   const app = createApp();
 
@@ -69,73 +69,6 @@ describe('Increment 2: Snap Moments, Advanced Stories, Reels Studio & Creator Da
   afterAll(async () => {
     await mongoose.disconnect();
     await mongoServer.stop();
-  });
-
-  it('supports Snap Moments delivery, view, single replay limit, and screenshot alert', async () => {
-    const sendRes = await request(app)
-      .post('/api/v1/snaps')
-      .set('Authorization', `Bearer ${aliceToken}`)
-      .send({
-        recipientIds: [bobId],
-        mediaType: 'image',
-        mediaUrl: 'https://cdn.example.com/snap1.jpg',
-        caption: 'Neon coffee run',
-        filter: 'neon',
-        overlays: [{ id: 'ov1', type: 'text', content: 'GM!', x: 0.5, y: 0.4, color: '#F04BBE' }],
-        disappearingSeconds: 8,
-        allowReplay: true,
-      });
-
-    expect(sendRes.status).toBe(201);
-    const snapId = sendRes.body.data.id;
-    expect(sendRes.body.data.filter).toBe('neon');
-
-    const inboxRes = await request(app)
-      .get('/api/v1/snaps/inbox')
-      .set('Authorization', `Bearer ${bobToken}`);
-    expect(inboxRes.status).toBe(200);
-    expect(inboxRes.body.data.some((s: any) => s.id === snapId)).toBe(true);
-
-    const openRes = await request(app)
-      .post(`/api/v1/snaps/${snapId}/open`)
-      .set('Authorization', `Bearer ${bobToken}`);
-    expect(openRes.status).toBe(200);
-    expect(openRes.body.data.hasViewedByMe).toBe(true);
-    expect(openRes.body.data.mediaUrl).toBe('https://cdn.example.com/snap1.jpg');
-
-    const replay1Res = await request(app)
-      .post(`/api/v1/snaps/${snapId}/replay`)
-      .set('Authorization', `Bearer ${bobToken}`);
-    expect(replay1Res.status).toBe(200);
-    expect(replay1Res.body.data.hasReplayedByMe).toBe(true);
-
-    // Second replay must fail
-    const replay2Res = await request(app)
-      .post(`/api/v1/snaps/${snapId}/replay`)
-      .set('Authorization', `Bearer ${bobToken}`);
-    expect(replay2Res.status).toBeGreaterThanOrEqual(400);
-
-    // After view + replay consumed, opening hides expired media URL
-    const reopenedRes = await request(app)
-      .post(`/api/v1/snaps/${snapId}/open`)
-      .set('Authorization', `Bearer ${bobToken}`);
-    expect(reopenedRes.status).toBe(200);
-    expect(reopenedRes.body.data.isExpired).toBe(true);
-    expect(reopenedRes.body.data.mediaUrl).toBe('');
-
-    // Screenshot alert logged for sender
-    const ssRes = await request(app)
-      .post(`/api/v1/snaps/${snapId}/screenshot`)
-      .set('Authorization', `Bearer ${bobToken}`);
-    expect(ssRes.status).toBe(200);
-
-    const sentRes = await request(app)
-      .get('/api/v1/snaps/sent')
-      .set('Authorization', `Bearer ${aliceToken}`);
-    expect(sentRes.status).toBe(200);
-    const aliceSnap = sentRes.body.data.find((s: any) => s.id === snapId);
-    expect(aliceSnap.screenshotAlerts.length).toBe(1);
-    expect(aliceSnap.screenshotAlerts[0].username).toBe('bob_inc2');
   });
 
   it('enforces Close Friends & Custom Story audiences, interactive stickers, reactions, and highlights', async () => {
@@ -256,7 +189,7 @@ describe('Increment 2: Snap Moments, Advanced Stories, Reels Studio & Creator Da
     expect(hlDel.status).toBe(200);
   });
 
-  it('handles Collab Posts/Reels, Reels Studio Drafts/Scheduled publish, and Creator Analytics', async () => {
+  it('handles Collab Posts/Reels, Scheduled Reels publish, and Smart Presence', async () => {
     // 1. Collaborative Post
     const postRes = await request(app)
       .post('/api/v1/posts')
@@ -311,24 +244,10 @@ describe('Increment 2: Snap Moments, Advanced Stories, Reels Studio & Creator Da
     expect(reelCollabRespond.status).toBe(200);
     expect(reelCollabRespond.body.data.accepted).toBe(true);
 
-    // Draft should appear in Creator Queue, NOT public Reels feed
-    const queueRes = await request(app)
-      .get('/api/v1/creator/drafts')
-      .set('Authorization', `Bearer ${aliceToken}`);
-    expect(queueRes.status).toBe(200);
-    expect(queueRes.body.data.some((r: any) => r.id === draftReelId)).toBe(true);
-
     const feedBeforePublish = await request(app)
       .get('/api/v1/reels/feed')
       .set('Authorization', `Bearer ${bobToken}`);
     expect(feedBeforePublish.body.data.items.some((r: any) => r.id === draftReelId)).toBe(false);
-
-    // Publish draft manually via Creator endpoint
-    const pubDraftRes = await request(app)
-      .post(`/api/v1/creator/reels/${draftReelId}/publish`)
-      .set('Authorization', `Bearer ${aliceToken}`);
-    expect(pubDraftRes.status).toBe(200);
-    expect(pubDraftRes.body.data.status).toBe('published');
 
     // 3. Scheduled Reel published by background job
     const pastIso = new Date(Date.now() - 10_000).toISOString();
@@ -352,22 +271,28 @@ describe('Increment 2: Snap Moments, Advanced Stories, Reels Studio & Creator Da
     const schedDoc = await Reel.findById(schedReelId);
     expect(schedDoc?.status).toBe('published');
 
-    // Record view & like on draftReelId then check Creator Analytics
-    await request(app)
-      .post(`/api/v1/reels/${draftReelId}/view`)
+    // Record view & like on published scheduled reel
+    const viewRes = await request(app)
+      .post(`/api/v1/reels/${schedReelId}/view`)
       .set('Authorization', `Bearer ${bobToken}`);
-    await request(app)
-      .post(`/api/v1/reels/${draftReelId}/like`)
-      .set('Authorization', `Bearer ${bobToken}`);
+    expect(viewRes.status).toBe(200);
 
-    const analyticsRes = await request(app)
-      .get('/api/v1/creator/analytics')
-      .set('Authorization', `Bearer ${aliceToken}`);
-    expect(analyticsRes.status).toBe(200);
-    expect(analyticsRes.body.data.reelsCount).toBeGreaterThanOrEqual(2);
-    expect(analyticsRes.body.data.postsCount).toBeGreaterThanOrEqual(1);
-    expect(analyticsRes.body.data.totalViews).toBeGreaterThanOrEqual(1);
-    expect(analyticsRes.body.data.totalLikes).toBeGreaterThanOrEqual(1);
+    const likeRes = await request(app)
+      .post(`/api/v1/reels/${schedReelId}/like`)
+      .set('Authorization', `Bearer ${bobToken}`);
+    expect(likeRes.status).toBe(200);
+
+    // 4. Smart Presence update via /users/presence
+    const presenceRes = await request(app)
+      .put('/api/v1/users/presence')
+      .set('Authorization', `Bearer ${aliceToken}`)
+      .send({
+        statusMode: 'focus',
+        customStatusText: 'In Focus Mode',
+        focusDurationMinutes: 45,
+      });
+    expect(presenceRes.status).toBe(200);
+    expect(presenceRes.body.data.statusMode).toBe('focus');
   });
 });
 

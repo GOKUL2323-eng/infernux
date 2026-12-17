@@ -102,8 +102,8 @@ export default function ReelsScreen() {
   }, []);
 
   const handleOpenMusic = useCallback(() => {
-    router.push('/music' as any);
-  }, [router]);
+    handleToggleMute();
+  }, [handleToggleMute]);
 
   const isScreenFocused = isFocused && !isUploadModalVisible;
 

@@ -6,6 +6,7 @@ import {
   updateProfileSchema,
   updatePrivacySchema,
   updateNotificationsSchema,
+  updateSmartPresenceSchema,
 } from '@infernux/shared';
 
 const router = Router();
@@ -21,6 +22,9 @@ router.patch('/privacy', authenticate, validateBody(updatePrivacySchema), (req, 
 );
 router.patch('/notifications', authenticate, validateBody(updateNotificationsSchema), (req, res, next) =>
   userController.updateNotifications(req, res, next)
+);
+router.put('/presence', authenticate, validateBody(updateSmartPresenceSchema), (req, res, next) =>
+  userController.updatePresence(req, res, next)
 );
 router.get('/search', optionalAuthenticate, (req, res, next) =>
   userController.searchUsers(req, res, next)

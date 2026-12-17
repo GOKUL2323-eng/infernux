@@ -52,7 +52,7 @@ export default function ProfileScreen() {
   const [refreshing, setRefreshing] = useState(false);
 
   const handleSelectPresence = async (mode: PresenceStatusMode) => {
-    const res = await api.put<UserProfile>('/experiences/presence', {
+    const res = await api.put<UserProfile>('/users/presence', {
       statusMode: mode,
       customStatusText: mode === 'focus' ? 'In Focus Mode' : undefined,
       focusDurationMinutes: mode === 'focus' ? 45 : 0,
@@ -160,18 +160,6 @@ export default function ProfileScreen() {
         </View>
 
         <View style={styles.topRight}>
-          <TouchableOpacity
-            style={styles.iconBtn}
-            onPress={() => router.push('/notes/private' as any)}
-          >
-            <Ionicons name="document-text-outline" size={21} color={colors.textSecondary} />
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.iconBtn}
-            onPress={() => router.push('/music' as any)}
-          >
-            <Ionicons name="musical-notes-outline" size={21} color={colors.textSecondary} />
-          </TouchableOpacity>
           <TouchableOpacity
             style={styles.iconBtn}
             onPress={() => router.push('/settings' as any)}
@@ -344,32 +332,6 @@ export default function ProfileScreen() {
           </TouchableOpacity>
 
           <TouchableOpacity
-            onPress={() => router.push('/creator' as any)}
-            style={[
-              styles.discoverBtn,
-              {
-                backgroundColor: colors.card,
-                borderColor: colors.border,
-              },
-            ]}
-          >
-            <Ionicons name="analytics-outline" size={16} color={colors.accent} />
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            onPress={() => router.push('/snap' as any)}
-            style={[
-              styles.discoverBtn,
-              {
-                backgroundColor: colors.card,
-                borderColor: colors.border,
-              },
-            ]}
-          >
-            <Ionicons name="flash-outline" size={16} color={colors.primary} />
-          </TouchableOpacity>
-
-          <TouchableOpacity
             onPress={() => router.push('/search' as any)}
             style={[
               styles.discoverBtn,
@@ -382,30 +344,6 @@ export default function ProfileScreen() {
             <Ionicons name="person-add-outline" size={16} color={colors.textSecondary} />
           </TouchableOpacity>
         </View>
-
-        {/* Experience & Community Hub Row */}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.highlightsRow}
-        >
-          {[
-            { label: 'Capsules', icon: 'hourglass-outline', route: '/capsules' },
-            { label: 'MoodSpace', icon: 'happy-outline', route: '/moodspace' },
-            { label: 'Spaces & Audio', icon: 'planet-outline', route: '/communities' },
-            { label: 'Files & Quota', icon: 'folder-open-outline', route: '/files' },
-            { label: 'Creator Studio', icon: 'analytics-outline', route: '/creator' },
-          ].map((hub) => (
-            <TouchableOpacity
-              key={hub.route}
-              onPress={() => router.push(hub.route as any)}
-              style={[styles.hubChip, { backgroundColor: colors.card, borderColor: colors.border }]}
-            >
-              <Ionicons name={hub.icon as any} size={14} color={colors.accent} />
-              <Text style={{ color: colors.text, fontSize: 12, fontWeight: '700' }}>{hub.label}</Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
 
         {/* Story Highlights Row */}
         {highlights.length > 0 && (
